@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Sistema Admin Completo</title>
+
+<style>
+body{
+margin:0;
+font-family:Arial;
+background:#0b0b0b;
+color:white;
+overflow:hidden;
+}
+
+/* 🔐 LOGIN */
+#login{
+position:fixed;
+top:0;left:0;
+width:100%;
+height:100%;
+background:#000;
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+gap:10px;
+z-index:9999;
+}
+
+input{
+padding:10px;
+border:none;
+border-radius:6px;
+width:220px;
+}
+
+button{
+padding:10px;
+border:none;
+border-radius:6px;
+cursor:pointer;
+font-weight:bold;
+}
+
+/* 📦 SIDEBAR */
+#sidebar{
+position:fixed;
+left:0;
+top:0;
+width:220px;
+height:100vh;
+background:#111;
+display:flex;
+flex-direction:column;
+gap:10px;
+padding:10px;
+}
+
+/* 🪟 MODAL */
+#modal{
+position:fixed;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+background:#1a1a1a;
+padding:20px;
+border-radius:10px;
+display:none;
+min-width:320px;
+z-index:1000;
+}
+
+/* 🧍 BONECO */
+#boneco{
+position:fixed;
+right:60px;
+top:50%;
+transform:translateY(-50%);
+font-size:170px;
+}
+
+.laser{
+position:absolute;
+left:50%;
+transform:translateX(-50%);
+width:6px;
+background:red;
+box-shadow:0 0 15px red;
+display:none;
+}
+
+#crown{
+position:absolute;
+top:-60px;
+left:50%;
+transform:translateX(-50%);
+display:none;
+font-size:60px;
+}
+
+/* ⚡ INJETOR FLUTUANTE */
+#injectorFloat{
+position:fixed;
+bottom:20px;
+right:20px;
+width:60px;
+height:60px;
+border-radius:50%;
+background:linear-gradient(90deg,#ffb300,#ffd54f);
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:24px;
+font-weight:bold;
+color:#111;
+cursor:pointer;
+box-shadow:0 0 20px rgba(255,193,7,.6);
+z-index:9999;
+user-select:none;
+}
+
+#injectorFloat:active{
+transform:scale(0.95);
+}
+
+#injStatus{
+margin-top:10px;
+font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<!-- 🔐 LOGIN -->
+<div id="login">
+
+<h2>🔐 LOGIN ADMIN</h2>
+
+<input id="pass" type="password" placeholder="Senha">
+
+<button onclick="login()">Entrar</button>
+
+<p id="msg"></p>
+
+</div>
+
+<!-- 📱 APP -->
+<div id="app" style="display:none;">
+
+<!-- 📦 MENU -->
+<div id="sidebar">
+
+<button style="background:#3b82f6;" onclick="openPainel()">📦 Painel</button>
+<button style="background:#a855f7;" onclick="openFlutuante()">🎮 Flutuante</button>
+<button style="background:#f59e0b;" onclick="openDiamante()">💎 Diamante</button>
+<button style="background:#10b981;" onclick="openDinheiro()">💰 Dinheiro</button>
+<button style="background:#ef4444;" onclick="toggleVerified()">👑 Verificado</button>
+
+</div>
+
+<!-- 🪟 MODAL -->
+<div id="modal">
+<h3 id="title"></h3>
+<div id="content"></div>
+<button onclick="closeModal()">Fechar</button>
+</div>
+
+<!-- 🧍 BONECO -->
+<div id="boneco">
+🧍‍♂️
+<div id="crown">👑</div>
+
+<div id="laser-head" class="laser" style="top:20px;height:40px;"></div>
+<div id="laser-chest" class="laser" style="top:90px;height:60px;"></div>
+<div id="laser-legs" class="laser" style="top:170px;height:80px;"></div>
+</div>
+
+<!-- ⚡ BOTÃO FLUTUANTE INJETOR -->
+<div id="injectorFloat" onclick="openFerramentas();toggleInjector()">
+⚡
+</div>
+
+</div>
+
+<script>
+
+/* 🔐 LOGIN */
+function login(){
+const pass = document.getElementById("pass").value;
+
+if(pass === "573"){
+document.getElementById("login").style.display="none";
+document.getElementById("app").style.display="block";
+}else{
+document.getElementById("msg").innerText="Senha incorreta ❌";
+}
+}
+
+/* 💾 DADOS */
+let data = JSON.parse(localStorage.getItem("admin")) || {
+diamonds:0,
+money:0,
+verified:false,
+floatState:{
+aimbot:false,
+aimfov:false,
+aimlock:false,
+antiban:false
+}
+};
+
+function save(){
+localStorage.setItem("admin", JSON.stringify(data));
+}
+
+/* 🪟 MODAL */
+function openModal(title, content){
+document.getElementById("title").innerHTML = title;
+document.getElementById("content").innerHTML = content;
+document.getElementById("modal").style.display="block";
+}
+
+function closeModal(){
+document.getElementById("modal").style.display="none";
+}
+
+/* 📦 PAINEL */
+function openPainel(){
+openModal("📦 PAINEL", `
+<button onclick="setAim('head')">Cabeça</button>
+<button onclick="setAim('chest')">Peito</button>
+<button onclick="setAim('legs')">Pé</button>
+`);
+}
+
+function setAim(p){
+document.getElementById("laser-head").style.display="none";
+document.getElementById("laser-chest").style.display="none";
+document.getElementById("laser-legs").style.display="none";
+
+if(p==="head") document.getElementById("laser-head").style.display="block";
+if(p==="chest") document.getElementById("laser-chest").style.display="block";
+if(p==="legs") document.getElementById("laser-legs").style.display="block";
+}
+
+/* 🎮 FLUTUANTE */
+function openFlutuante(){
+openModal("🎮 FLUTUANTE", `
+<button onclick="toggle('aimbot')">AIMBOT</button>
+<button onclick="toggle('aimfov')">AIMFOV</button>
+<button onclick="toggle('aimlock')">AIMLOCK</button>
+<button onclick="toggle('antiban')">ANTIBAN</button>
+
+<p id="status"></p>
+`);
+update();
+}
+
+function toggle(k){
+data.floatState[k] = !data.floatState[k];
+save();
+update();
+}
+
+function update(){
+const el = document.getElementById("status");
+if(!el) return;
+
+el.innerHTML =
+`Aimbot: ${data.floatState.aimbot?"ON":"OFF"}<br>
+AimFov: ${data.floatState.aimfov?"ON":"OFF"}<br>
+AimLock: ${data.floatState.aimlock?"ON":"OFF"}<br>
+Antiban: ${data.floatState.antiban?"ON":"OFF"}`;
+}
+
+/* 💎 DIAMANTE */
+function openDiamante(){
+openModal("💎 DIAMANTE", `
+<button onclick="addD(3000)">+3K</button>
+<button onclick="addD(6000)">+6K</button>
+<button onclick="addD(999999)">MAX</button>
+
+<p>Saldo: ${data.diamonds}</p>
+`);
+}
+
+function addD(v){
+data.diamonds += v;
+save();
+openDiamante();
+}
+
+/* 💰 DINHEIRO */
+function openDinheiro(){
+openModal("💰 DINHEIRO", `
+<button onclick="addM(3000)">+3K</button>
+<button onclick="addM(6000)">+6K</button>
+<button onclick="addM(999999)">MAX</button>
+
+<p>Saldo: ${data.money}</p>
+`);
+}
+
+function addM(v){
+data.money += v;
+save();
+openDinheiro();
+}
+
+/* 👑 VERIFICADO */
+function toggleVerified(){
+const c = document.getElementById("crown");
+
+data.verified = !data.verified;
+c.style.display = data.verified ? "block":"none";
+save();
+}
+
+/* ⚡ INJETOR FLUTUANTE */
+let injectorState = false;
+
+function toggleInjector(){
+injectorState = !injectorState;
+
+const el = document.getElementById("injStatus");
+if(!el) return;
+
+if(injectorState){
+el.innerText = "Conectado";
+el.style.color = "lime";
+}else{
+el.innerText = "Desconectado";
+el.style.color = "red";
+}
+}
+
+function openFerramentas(){
+openModal("⚡ INJETOR", `
+<h3>INJETOR</h3>
+
+<p id="injStatus">Desconectado</p>
+
+<button onclick="toggleInjector()">Ativar / Desativar</button>
+`);
+}
+
+/* INIT */
+window.onload = () => {
+if(data.verified){
+document.getElementById("crown").style.display="block";
+}
+};
+
+</script>
+
+</body>
+</html>
